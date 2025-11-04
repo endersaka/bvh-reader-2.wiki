@@ -69,7 +69,7 @@ bone_rest_pose_data = next((b for b in REST_POSE if b.get('name') == segment_nam
 will change to something like:
 
 ```python
-bone_rest_pose_data = armature_data.bones.get(segment_name)`
+bone_rest_pose_data = armature_data.bones.get(segment_name)
 ```
 And the following lines ([307](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/blender/script/goofy_importer.py#L307) and [308](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/blender/script/goofy_importer.py#L308)) will have to change accordingly.
 
