@@ -4,7 +4,7 @@ Using Antlr4, I generated the classes [`BVHLexer`](https://github.com/endersaka/
 
 `BPYBVHVisitor` outputs the BVH data sections as a Python dictionary that, if dumped to a file (with `json.dumps()`) presents a structure like the [`tree.json`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/tree.json) file.
 
-`MOTION` frames are stored in `motion_data` property, as a `List` if `List`s (or `Array` of `Array`s, in JSON/JavaScript jargon). Each element of `motion_data` is a `List` containing one `Dict` for each bone.
+`MOTION` frames are stored in `motion_data` property, as a `List` of `List`s (or `Array` of `Array`s, in JSON/JavaScript jargon). Each element of `motion_data` is a `List` containing one `Dict` for each bone.
 **The fundamental difference with the RAW BVH format is that they are named!**
 
 ```JSON
