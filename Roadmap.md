@@ -34,13 +34,13 @@ Which could be moved to the function [`swith_mode()`](https://github.com/endersa
 The code at line [265](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/blender/script/goofy_importer.py#L265) isn't necessary and is a not a concern of this function in my opinion. It could be called by consuming code and modified by using `switch_mode()`, instead. 
 
 ```python
-        // This
+        # This
         bpy.ops.object.mode_set(mode='EDIT')
 
-       // Will become this
-       switch_mode('EDIT')
+        # Will become this
+        switch_mode('EDIT')
 
-      // And will be moved to external code.
+        # And will be moved to external code.
 ```
 
 > **NOTE**: this is one of the functions that will not be used by MPFB. In fact, MPFB requires only to pose the existing bones.
