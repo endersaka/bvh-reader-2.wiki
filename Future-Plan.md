@@ -2,7 +2,7 @@ Starting with the experimental script [goofy_importer.py](https://github.com/end
 
 Using Antlr4, I generated the classes [`BVHLexer`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/BVHLexer.py#L106), [`BVHParser`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/BVHParser.py#L49), [`BVHListener`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/BVHListener.py#L9), and [`BVHVisitor`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/BVHVisitor.py#L10). The latest two can be leveraged, by subclassing, to further elaborate the BVH data as I did in the [`BPYBVHVisitor`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/blender/script/BPYBVHVisitor.py#L28).
 
-`BPYBVHVisitor` outputs the BVH data sections as a Python dictionary that, once dumped to a file (with `json.dumps()`) presents a structure like the [`tree.json`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/tree.json) file.
+`BPYBVHVisitor` outputs the BVH data sections as a Python dictionary that, if dumped to a file (with `json.dumps()`) presents a structure like the [`tree.json`](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/tree.json) file.
 
 `MOTION` frames are stored in `motion_data` property, as a `List` if `List`s (or `Array` of `Array`s, in JSON/JavaScript jargon). Each element of `motion_data` is a `List` containing one `Dict` for each bone.
 **The fundamental difference with the RAW BVH format is that they are named!**
