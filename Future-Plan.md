@@ -51,11 +51,10 @@ At this point `blender/script/goofy_importer.py` showcases a series of utility f
 I believe that the target armature (for accessing rest pose data) can be accessed in this way (which should be available in any mode).
 
 ```python
-// 'Human.rig' is the commonly name of MPFB default rig.
+# 'Human.rig' is the commonly name of MPFB default rig.
 armature_data = bpy.data.armatures['Human.rig']
 
-// or
-
+# or
 armature_data = bpy.data.armatures.get('Human.rig')
 ```
 
