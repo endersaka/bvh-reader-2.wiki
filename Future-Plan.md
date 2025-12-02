@@ -83,11 +83,59 @@ Read also [this annotation](https://github.com/endersaka/bvh-reader-2/blob/9c14f
 
 This is the only dependency of `pose_bones()`, apart from `REST_POSE`. And I think it can be perfectioned as I mentioned above, by getting the armature first and then all the rest, with checks in the middle.
 
-As explained in [Gotchas - Pose Bones](https://docs.blender.org/api/4.2/info_gotcha.html#pose-bones) and previous chapters, `bpy.context.object.data.edit_bones` can be accessed and modified only in Edit-Mode _"(edit bones do not exist in Object or Pose-Mode)"_, `bpy.context.object.data.bones` _"live in Object-Mode"_, and I presume that `bpy.context.object.pose.bones` can be accessed in _"in Object or Pose-Mode"_, since they say so (though, I don't know if they are posable in Object-Mode).
+
+## Useful Information
+
+### Accessing Bones
+
+Bone information is held withing the data structure of three different types, the classes [`bpy.types.Bone`](https://docs.blender.org/api/4.2/bpy.types.Bone.html#bpy.types.Bone), [`bpy.types.EditBone`](https://docs.blender.org/api/4.2/bpy.types.EditBone.html#bpy.types.EditBone), and [`bpy.types.PoseBone`](https://docs.blender.org/api/4.2/bpy.types.PoseBone.html#bpy.types.PoseBone).
+
+If an armature is **selected** or **active**, it is possible to access it quickly, using [`bpy.context.object`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.object) or [`bpy.context.active_object`](https://docs.blender.org/api/4.2/bpy.context.html#view3d-context).
+
+```python
+armature_object = bpy.context.object
+
+#or
+armature_object = bpy.context.active_object
+```
+
+When we access [`bpy.context.object.data`](https://docs.blender.org/api/4.2/bpy.types.Object.html#bpy.types.Object.data), the actual type of the property depends on the type of object selected in the scene. So, since, in our case the armature is the selected object, the class of `bpy.context.object.data` is [`bpy.types.Aramature`](https://docs.blender.org/api/4.2/bpy.types.Armature.html#bpy.types.Armature).
+
+```python
+# Instance of `bpy.types.Armature`
+armature_data = armature_object.data
+```
+
+`bpy.types.Aramature` exposes two properties that give access to different types of bones data: [`bpy.types.Armature.bones`](https://docs.blender.org/api/4.2/bpy.types.Armature.html#bpy.types.Armature.bones) and [`bpy.types.Armature.edit_bones`](https://docs.blender.org/api/4.2/bpy.types.Armature.html#bpy.types.Armature.edit_bones).
+
+To access them we have to be in the correct [object interaction mode](https://docs.blender.org/api/4.2/bpy_types_enum_items/object_mode_items.html#rna-enum-object-mode-items) among: `OBJECT`, `EDIT`, or `POSE`.
+
+In fact, as explained in [Gotchas - Edit Bones](https://docs.blender.org/api/4.2/info_gotcha.html#edit-bones), `bpy.context.object.data.edit_bones` returns a collection of type [`ArmatureEditBones`](https://docs.blender.org/api/4.2/bpy.types.ArmatureEditBones.html#bpy.types.ArmatureEditBones), and to access it _"you must set the armature mode to Edit-Mode first (edit bones do not exist in Object or Pose-Mode)"_.
+
+Similarly, `bpy.context.object.data.bones` _"live in Object-Mode"_.
+
+```python
+# Access edit bones for reading and writing
+armature_object.mode_set('EDIT')
+
+edit_bones = armature_data.edit_bones
+```
+
+> And I presume that `bpy.context.object.pose.bones` can be accessed _"in Object or Pose-Mode"_, since they say so. Though, it's not clear if they are programmatically "posable" in Object-Mode, but I assume that they are not.
+
+To access pose bones, the call path it's slightly different: [`bpy.context.object.pose`](https://docs.blender.org/api/4.2/bpy.types.Object.html#bpy.types.Object.pose), which returns an instance of class [`bpy.types.Pose`](https://docs.blender.org/api/4.2/bpy.types.Pose.html#bpy.types.Pose), which in turn exposes the property [`bpy.types.Pose.bones`](https://docs.blender.org/api/4.2/bpy.types.Pose.html#bpy.types.Pose.bones) (note that this collection does not have its own specialized class, it is just an instance of [`bpy.types.bpy_prop_collection`](https://docs.blender.org/api/4.2/bpy.types.bpy_prop_collection.html#bpy.types.bpy_prop_collection)).
+
+```python
+# Access pose bones for reading and writing
+armature_object.mode_set('POSE')
+
+armature_pose = armature_object.pose
+pose_bones = armature_pose.bones
+```
 
 > There is a particular aspect of Blender BPY documentation and examples that makes me think. Why don't they use [`bpy.context.armature`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.armature) in place of [`bpy.context.object`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.object)? There is also [`bpy.context.active_object`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.active_object), but this, instead of helping me, is raising a lot of questions.
 
 
 ## How to Store the Pose
 
-At the moment I am applying the pose transforms directly to the Pose Bones, but soon I will have to change it, so that it follows one of the methods described here [Animation](https://docs.blender.org/api/4.2/info_quickstart.html#animation), possibly the second one, since it allows to eventually store more than one frame quickly.
+At the moment I am applying the pose transforms directly to the pose bones, but soon I will have to change it, so that it follows one of the methods described here [Animation](https://docs.blender.org/api/4.2/info_quickstart.html#animation), possibly the second one, since it allows to eventually store more than one frame quickly.
