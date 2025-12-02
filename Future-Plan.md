@@ -34,6 +34,7 @@ Using Antlr4, I generated the classes [`BVHLexer`](https://github.com/endersaka/
 ]
 ```
 
+
 Not only, also transform components are named using exactly the same convention as `CHANNELS` section. I designed it that way to facilitate the access to each frame-bone information.
 
 
@@ -58,6 +59,7 @@ armature_data = bpy.data.armatures['Human.rig']
 armature_data = bpy.data.armatures.get('Human.rig')
 ```
 
+
 The second snippet (even if unusual in Blender community) is exception free: like the `Dict` equivalent method, `bpy.types.bpy_prop_collection.get()` returns `None` if no element with that name is found.
 
 Once we got the armature data (an instance of [`Armature`](https://docs.blender.org/api/4.2/bpy.types.Armature.html) class) we can access its properties `bones` or `edit_bones` to retrive rest pose data.
@@ -68,11 +70,13 @@ Naturally, [line 305](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604
 bone_rest_pose_data = next((b for b in REST_POSE if b.get('name') == segment_name), None)
 ```
 
+
 will change to something like:
 
 ```python
 bone_rest_pose_data = armature_data.bones.get(segment_name)
 ```
+
 
 And the following lines ([307](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/blender/script/goofy_importer.py#L307) and [308](https://github.com/endersaka/bvh-reader-2/blob/1f9fc27b604e4df12575fdb3a88fdfea4b51289c/blender/script/goofy_importer.py#L308)) will have to change accordingly.
 
@@ -85,6 +89,10 @@ This is the only dependency of `pose_bones()`, apart from `REST_POSE`. And I thi
 
 
 ## Useful Information
+
+While it is possible to find (given time and patience) all the required information inside the official BPY API documentation, such information is scattered among different documents. A central guide on how to work with bones is missing (as far as I know).
+Therefore, I decided to write it down here, for my convenience and the convenience of eventual contributors in the future.
+
 
 ### Accessing Bones
 
@@ -99,12 +107,14 @@ armature_object = bpy.context.object
 armature_object = bpy.context.active_object
 ```
 
+
 When we access [`bpy.context.object.data`](https://docs.blender.org/api/4.2/bpy.types.Object.html#bpy.types.Object.data), the actual type of the property depends on the type of object selected in the scene. So, since, in our case the armature is the selected object, the class of `bpy.context.object.data` is [`bpy.types.Aramature`](https://docs.blender.org/api/4.2/bpy.types.Armature.html#bpy.types.Armature).
 
 ```python
 # Instance of `bpy.types.Armature`
 armature_data = armature_object.data
 ```
+
 
 `bpy.types.Aramature` exposes two properties that give access to different types of bones data: [`bpy.types.Armature.bones`](https://docs.blender.org/api/4.2/bpy.types.Armature.html#bpy.types.Armature.bones) and [`bpy.types.Armature.edit_bones`](https://docs.blender.org/api/4.2/bpy.types.Armature.html#bpy.types.Armature.edit_bones).
 
@@ -121,6 +131,7 @@ armature_object.mode_set('EDIT')
 edit_bones = armature_data.edit_bones
 ```
 
+
 > And I presume that `bpy.context.object.pose.bones` can be accessed _"in Object or Pose-Mode"_, since they say so. Though, it's not clear if they are programmatically "posable" in Object-Mode, but I assume that they are not.
 
 To access pose bones, the call path it's slightly different: [`bpy.context.object.pose`](https://docs.blender.org/api/4.2/bpy.types.Object.html#bpy.types.Object.pose), which returns an instance of class [`bpy.types.Pose`](https://docs.blender.org/api/4.2/bpy.types.Pose.html#bpy.types.Pose), which in turn exposes the property [`bpy.types.Pose.bones`](https://docs.blender.org/api/4.2/bpy.types.Pose.html#bpy.types.Pose.bones) (note that this collection does not have its own specialized class, it is just an instance of [`bpy.types.bpy_prop_collection`](https://docs.blender.org/api/4.2/bpy.types.bpy_prop_collection.html#bpy.types.bpy_prop_collection)).
@@ -132,6 +143,7 @@ armature_object.mode_set('POSE')
 armature_pose = armature_object.pose
 pose_bones = armature_pose.bones
 ```
+
 
 > There is a particular aspect of Blender BPY documentation and examples that makes me think. Why don't they use [`bpy.context.armature`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.armature) in place of [`bpy.context.object`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.object)? There is also [`bpy.context.active_object`](https://docs.blender.org/api/4.2/bpy.context.html#bpy.context.active_object), but this, instead of helping me, is raising a lot of questions.
 
